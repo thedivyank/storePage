@@ -25,7 +25,7 @@
 
       <div class="nav-actions">
         <a href="#products">Shop</a>
-        <button class="cart-btn" id="cartBtn">
+        <button class="cart-btn" id="cartBtn" type="button" aria-haspopup="dialog" aria-controls="cartDrawer" aria-expanded="false">
           Cart <span class="cart-count" id="cartCount">0</span>
         </button>
       </div>
@@ -143,6 +143,58 @@
       </div>
     </div>
   </footer>
+
+  <!-- Cart Drawer -->
+  <div class="cart-backdrop" id="cartBackdrop" aria-hidden="true"></div>
+  <aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartDrawerTitle" aria-hidden="true">
+    <div class="cart-drawer-header">
+      <h2 id="cartDrawerTitle">Your Cart <span class="cart-drawer-count" id="cartDrawerCount">(0)</span></h2>
+      <div class="cart-header-actions">
+        <button type="button" class="cart-clear-btn" id="clearCartBtn" hidden>Clear</button>
+        <button type="button" class="cart-close-btn" id="closeCartBtn" aria-label="Close cart">&times;</button>
+      </div>
+    </div>
+
+    <div class="cart-delivery-bar" id="cartDeliveryBar" hidden>
+      <p id="cartDeliveryText"></p>
+      <div class="delivery-progress">
+        <div class="delivery-progress-fill" id="deliveryProgressFill"></div>
+      </div>
+    </div>
+
+    <div class="cart-drawer-body" id="cartBody">
+      <!-- Cart items or empty state rendered via script.js -->
+    </div>
+
+    <div class="cart-drawer-footer" id="cartFooter" hidden>
+      <form class="promo-form" id="promoForm">
+        <input type="text" id="promoInput" placeholder="Promo code (e.g. FRESH10)" autocomplete="off" />
+        <button type="submit" id="applyPromoBtn">Apply</button>
+      </form>
+      <p class="promo-message" id="promoMessage" hidden></p>
+
+      <div class="cart-summary">
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span id="cartSubtotal">₹0</span>
+        </div>
+        <div class="summary-row discount-row" id="discountRow" hidden>
+          <span>Discount (<span id="discountLabel"></span>) <button type="button" class="remove-promo-btn" id="removePromoBtn">Remove</button></span>
+          <span id="cartDiscount">-₹0</span>
+        </div>
+        <div class="summary-row">
+          <span>Delivery</span>
+          <span id="cartDelivery">₹40</span>
+        </div>
+        <div class="summary-row total-row">
+          <span>Total</span>
+          <span id="cartTotal">₹0</span>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary checkout-btn" id="checkoutBtn">Proceed to Checkout</button>
+    </div>
+  </aside>
 
   <!-- Toast Notification -->
   <div id="toast">Added to cart</div>
