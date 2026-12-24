@@ -1,8 +1,10 @@
 import { useMemo } from "react";
-import { categories, products } from "../data/products";
+import { categories as defaultCategories, products as defaultProducts } from "../data/products";
 import ProductCard from "./ProductCard";
 
 export default function ProductSection({
+  products = defaultProducts,
+  categories = defaultCategories,
   selectedCategory,
   searchQuery,
   onCategoryChange,
@@ -21,7 +23,7 @@ export default function ProductSection({
         product.unit.toLowerCase().includes(normalizedQuery);
       return matchesCategory && matchesSearch;
     });
-  }, [selectedCategory, normalizedQuery]);
+  }, [products, selectedCategory, normalizedQuery]);
 
   return (
     <section id="products">

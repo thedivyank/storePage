@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "../context/CartContext";
-import {
-  FREE_DELIVERY_THRESHOLD,
-  PROMO_CODES,
-  formatCurrency
-} from "../data/products";
+import { PROMO_CODES, formatCurrency } from "../data/products";
 
 export default function CartDrawer() {
   const {
+    user,
+    authError,
+    showOpenInBrowser,
+    standaloneUrl,
     items,
     totalCount,
     subtotal,
@@ -15,10 +15,15 @@ export default function CartDrawer() {
     delivery,
     total,
     deliveryProgress,
+    freeDeliveryThreshold,
     appliedPromo,
+    promoLabel,
     promoFeedback,
+    cartError,
     isCartOpen,
+    isSubmitting,
     lastOrder,
+    signInWithGoogle,
     closeCart,
     updateQuantity,
     removeFromCart,
@@ -90,7 +95,7 @@ export default function CartDrawer() {
             </span>
           </h2>
           <div className="cart-header-actions">
-            {items.length > 0 && (
+            {user && items.length > 0 && (
               <button
                 type="button"
                 className="cart-clear-btn"
@@ -113,12 +118,12 @@ export default function CartDrawer() {
           </div>
         </div>
 
-        {items.length > 0 && (
+        {user && items.length > 0 && (
           <div className="cart-delivery-bar" id="cartDeliveryBar">
             <p id="cartDeliveryText">
               {delivery === 0
                 ? "You've unlocked free delivery!"
-                : `Add ${formatCurrency(FREE_DELIVERY_THRESHOLD - subtotal)} more for free delivery`}
+                : `Add ${formatCurrency(freeDeliveryThreshold - subtotal)} more for free delivery`}
             </p>
             <div className="delivery-progress">
               <div
@@ -131,7 +136,33 @@ export default function CartDrawer() {
         )}
 
         <div className="cart-drawer-body" id="cartBody">
-          {lastOrder && items.length === 0 ? (
+          {!user ? (
+            <div className="cart-empty">
+              <div className="cart-empty-icon" aria-hidden="true">
+                🛒
+              </div>
+              <h3>Sign in to save your cart</h3>
+              <p>Sign in with Google to add groceries, apply promo codes, and place orders.</p>
+              <button type="button" className="btn-primary" onClick={signInWithGoogle}>
+                Sign in with Google
+              </button>
+              {authError && (
+                <p className="promo-message error" role="alert">
+                  {authError}
+                </p>
+              )}
+              {showOpenInBrowser && (
+                <a
+                  href={standaloneUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="open-browser-link"
+                >
+                  Open in Browser to Sign In
+                </a>
+              )}
+            </div>
+          ) : lastOrder && items.length === 0 ? (
             <div className="cart-confirmation">
               <div className="cart-confirmation-icon" aria-hidden="true">
                 ✅
@@ -205,7 +236,7 @@ export default function CartDrawer() {
           )}
         </div>
 
-        {items.length > 0 && (
+        {user && items.length > 0 && (
           <div className="cart-drawer-footer" id="cartFooter">
             <form className="promo-form" id="promoForm" onSubmit={handlePromoSubmit}>
               <input
@@ -234,10 +265,10 @@ export default function CartDrawer() {
                 <span id="cartSubtotal">{formatCurrency(subtotal)}</span>
               </div>
 
-              {appliedPromo && PROMO_CODES[appliedPromo] && (
+              {appliedPromo && (promoLabel || PROMO_CODES[appliedPromo]) && (
                 <div className="summary-row discount-row" id="discountRow">
                   <span>
-                    Discount ({PROMO_CODES[appliedPromo].label}){" "}
+                    Discount ({promoLabel || PROMO_CODES[appliedPromo].label}){" "}
                     <button
                       type="button"
                       className="remove-promo-btn"
@@ -254,7 +285,11 @@ export default function CartDrawer() {
               <div className="summary-row">
                 <span>Delivery</span>
                 <span id="cartDelivery">
-                  {delivery === 0 ? <span className="free-delivery">Free</span> : formatCurrency(delivery)}
+                  {delivery === 0 ? (
+                    <span className="free-delivery">Free</span>
+                  ) : (
+                    formatCurrency(delivery)
+                  )}
                 </span>
               </div>
 
@@ -264,13 +299,20 @@ export default function CartDrawer() {
               </div>
             </div>
 
+            {cartError && (
+              <p className="promo-message error" role="alert">
+                {cartError}
+              </p>
+            )}
+
             <button
               type="button"
               className="btn-primary checkout-btn"
               id="checkoutBtn"
+              disabled={isSubmitting}
               onClick={placeOrder}
             >
-              Proceed to Checkout
+              {isSubmitting ? "Placing Order..." : "Proceed to Checkout"}
             </button>
           </div>
         )}

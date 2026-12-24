@@ -1,0 +1,54 @@
+rules_version = '2';
+
+// Assumed Data Model (database: freshkart-db):
+//   - categories/{categoryId}: { id: string (<= 40), label: string (<= 60), sortOrder: number }
+//   - products/{productId}:    { id: number, name: string (<= 120), category: string (<= 40), unit: string (<= 60), price: number, oldPrice: number, icon: string (<= 16) }
+//   - carts/{userId}:          { ownerId: string (== userId), items: list<{ productId: number, qty: number }>, appliedPromo?: string | null, updatedAt: string }
+//   - orders/{orderId}:        { id: string (^FK-[0-9]{6}$), ownerId: string, items: list<map>, count: number, subtotal: number, discount: number, delivery: number, total: number, appliedPromo?: string | null, status: string, createdAt: string }
+//
+// Access Matrix:
+//   All application reads and writes (catalog, carts, promo validation, and orders) are served
+//   exclusively by the Express backend using firebase-admin after verifying Firebase ID tokens.
+//   - categories/{categoryId}: get/list: server-only (denied to browser clients); write: server-only (false).
+//   - products/{productId}:    get/list: server-only (denied to browser clients); write: server-only (false).
+//   - carts/{userId}:          get/list: owner only (request.auth.uid == userId && resource.data.ownerId == request.auth.uid); write: server-only (false).
+//   - orders/{orderId}:        get/list: owner only (request.auth.uid == resource.data.ownerId); write: server-only (false).
+//   - all other paths:         default deny.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    match /categories/{categoryId} {
+      allow read, write: if false;
+    }
+
+    match /products/{productId} {
+      allow read, write: if false;
+    }
+
+    match /carts/{userId} {
+      allow get: if isOwner(userId)
+        && resource.data.ownerId == request.auth.uid;
+      allow list: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+      allow write: if false;
+    }
+
+    match /orders/{orderId} {
+      allow get, list: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

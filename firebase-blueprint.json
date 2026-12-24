@@ -1,0 +1,79 @@
+{
+  "entities": {
+    "Category": {
+      "title": "Category",
+      "description": "Public grocery product category served by the backend catalog API.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Category slug identifier", "maxLength": 40, "pattern": "^[a-z0-9-]+$" },
+        "label": { "type": "string", "description": "Display label", "maxLength": 60 },
+        "sortOrder": { "type": "number", "description": "Display ordering index" }
+      },
+      "required": ["id", "label", "sortOrder"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Public grocery product record managed server-side.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number", "description": "Numeric product identifier" },
+        "name": { "type": "string", "description": "Product name", "maxLength": 120 },
+        "category": { "type": "string", "description": "Category slug", "maxLength": 40 },
+        "unit": { "type": "string", "description": "Pack size or unit", "maxLength": 60 },
+        "price": { "type": "number", "description": "Current selling price in INR" },
+        "oldPrice": { "type": "number", "description": "Original MRP in INR" },
+        "icon": { "type": "string", "description": "Emoji product display icon", "maxLength": 16 }
+      },
+      "required": ["id", "name", "category", "unit", "price", "oldPrice", "icon"]
+    },
+    "Cart": {
+      "title": "Cart",
+      "description": "Authenticated user's persistent shopping cart managed server-side via Admin SDK.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "description": "Firebase Auth UID of the cart owner", "maxLength": 128 },
+        "items": { "type": "array", "description": "List of { productId, qty } cart entries" },
+        "appliedPromo": { "type": "string", "description": "Optional applied promo code", "maxLength": 32 },
+        "updatedAt": { "type": "string", "description": "ISO timestamp of last update", "maxLength": 40 }
+      },
+      "required": ["ownerId", "items", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Confirmed customer order with server-computed totals managed via Admin SDK.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Order reference (FK-XXXXXX)", "maxLength": 20, "pattern": "^FK-[0-9]{6}$" },
+        "ownerId": { "type": "string", "description": "Firebase Auth UID of the buyer", "maxLength": 128 },
+        "items": { "type": "array", "description": "Snapshot of ordered items and line totals" },
+        "count": { "type": "number", "description": "Total item quantity" },
+        "subtotal": { "type": "number", "description": "Order subtotal in INR" },
+        "discount": { "type": "number", "description": "Promo discount in INR" },
+        "delivery": { "type": "number", "description": "Delivery fee in INR" },
+        "total": { "type": "number", "description": "Final payable total in INR" },
+        "appliedPromo": { "type": "string", "description": "Applied promo code if any", "maxLength": 32 },
+        "status": { "type": "string", "description": "Order status", "maxLength": 30 },
+        "createdAt": { "type": "string", "description": "ISO timestamp of creation", "maxLength": 40 }
+      },
+      "required": ["id", "ownerId", "items", "count", "subtotal", "discount", "delivery", "total", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/categories/{categoryId}": {
+      "schema": "Category",
+      "description": "Server-managed grocery categories"
+    },
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Server-managed grocery catalog items"
+    },
+    "/carts/{userId}": {
+      "schema": "Cart",
+      "description": "Per-user shopping carts keyed by Firebase Auth UID (written exclusively by Express Admin SDK)"
+    },
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Per-user confirmed orders (written exclusively by Express Admin SDK)"
+    }
+  }
+}

@@ -1,12 +1,15 @@
 import { useCart } from "../context/CartContext";
 
 export default function Header({ searchQuery, onSearchChange, onSearchSubmit }) {
-  const { totalCount, isCartOpen, openCart, cartBtnRef } = useCart();
+  const { user, totalCount, isCartOpen, openCart, cartBtnRef, signInWithGoogle, signOut } =
+    useCart();
 
   const handleSubmit = (e) => {
     e.preventDefault();
     onSearchSubmit(searchQuery);
   };
+
+  const firstName = user?.displayName ? user.displayName.split(" ")[0] : user?.email?.split("@")[0];
 
   return (
     <header>
@@ -43,6 +46,29 @@ export default function Header({ searchQuery, onSearchChange, onSearchSubmit }) 
           <a href="#products" className="nav-shop-link">
             Shop
           </a>
+          {user ? (
+            <button
+              type="button"
+              className="auth-btn signed-in"
+              id="signOutBtn"
+              onClick={signOut}
+              title={`Signed in as ${user.email || firstName}. Click to sign out.`}
+            >
+              {user.photoURL && (
+                <img src={user.photoURL} alt="" className="auth-avatar" referrerPolicy="no-referrer" />
+              )}
+              <span>{firstName} · Sign out</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="auth-btn"
+              id="signInBtn"
+              onClick={signInWithGoogle}
+            >
+              Sign in with Google
+            </button>
+          )}
           <button
             ref={cartBtnRef}
             className="cart-btn"

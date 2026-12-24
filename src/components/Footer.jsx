@@ -44,7 +44,7 @@ export default function Footer() {
           </div>
         </div>
         <div className="footer-bottom">
-          &copy; {new Date().getFullYear()} FreshKart Mart. Built with React &amp; Vite.
+          &copy; {new Date().getFullYear()} FreshKart Mart. Fresh groceries, delivered daily.
         </div>
       </div>
     </footer>

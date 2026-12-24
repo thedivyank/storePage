@@ -175,6 +175,50 @@ header {
   color: var(--primary);
 }
 
+.auth-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--surface);
+  color: var(--text-main);
+  border: 1px solid #cbd2d9;
+  padding: 7px 12px;
+  border-radius: var(--radius);
+  font-weight: 600;
+  font-size: 0.86rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.auth-btn:hover {
+  background-color: var(--bg-light);
+  border-color: var(--primary);
+  color: var(--primary-dark);
+}
+
+.auth-btn.signed-in {
+  background-color: var(--bg-light);
+  border-color: var(--border);
+  font-weight: 500;
+}
+
+.auth-avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.open-browser-link {
+  display: inline-block;
+  margin-top: 6px;
+  color: var(--primary-dark);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
 .cart-btn {
   display: flex;
   align-items: center;
@@ -1032,6 +1076,12 @@ footer ul li a:hover {
 .checkout-btn {
   width: 100%;
   font-size: 0.98rem;
+}
+
+.checkout-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
 }
 
 /* --- Responsive --- */
