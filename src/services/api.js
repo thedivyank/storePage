@@ -9,7 +9,7 @@ async function apiRequest(path, options = {}, { requireAuthToken = false } = {})
   };
 
   if (requireAuthToken) {
-    const currentUser = auth.currentUser;
+    const currentUser = auth?.currentUser;
     if (!currentUser) {
       const err = new Error("Please sign in with Google to continue.");
       err.status = 401;

@@ -2,6 +2,10 @@ node_modules
 dist
 dist-ssr
 *.local
+.env
+.env.*
+!.env.example
+firebase-applet-config.json
 .DS_Store
 server/data/carts.json
 server/data/orders.json

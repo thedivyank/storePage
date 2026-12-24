@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { onAuthStateChanged, signInWithPopup, signOut as firebaseSignOut } from "firebase/auth";
-import { auth, googleProvider } from "../firebase";
+import { auth, googleProvider, isFirebaseConfigured } from "../firebase";
 import { FREE_DELIVERY_THRESHOLD, products as fallbackProducts } from "../data/products";
 import {
   addCartItem,
@@ -85,6 +85,11 @@ export function CartProvider({ children, catalogProducts = fallbackProducts }) {
   }, []);
 
   useEffect(() => {
+    if (!isFirebaseConfigured || !auth) {
+      setAuthReady(true);
+      return undefined;
+    }
+
     const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
       setUser(nextUser);
       setAuthReady(true);
@@ -121,6 +126,13 @@ export function CartProvider({ children, catalogProducts = fallbackProducts }) {
   }, []);
 
   const signInWithGoogle = useCallback(async () => {
+    if (!isFirebaseConfigured || !auth) {
+      const message = "Sign-in is available on the live Cloud Run site.";
+      setAuthError(message);
+      showToast(message);
+      return null;
+    }
+
     const currentUrl = new URL(window.location.href);
     if (currentUrl.hostname === "127.0.0.1") {
       currentUrl.hostname = "localhost";
@@ -153,6 +165,7 @@ export function CartProvider({ children, catalogProducts = fallbackProducts }) {
   }, [showToast]);
 
   const signOut = useCallback(async () => {
+    if (!auth) return;
     try {
       await firebaseSignOut(auth);
       setServerCart(EMPTY_CART);
@@ -166,7 +179,7 @@ export function CartProvider({ children, catalogProducts = fallbackProducts }) {
   }, [showToast]);
 
   const ensureAuthenticated = useCallback(async () => {
-    if (auth.currentUser) return auth.currentUser;
+    if (auth?.currentUser) return auth.currentUser;
     return signInWithGoogle();
   }, [signInWithGoogle]);
 
